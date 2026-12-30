@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { curPid, marksOf, objectsOf, setSt, st, useStore } from "@/store/useStore";
 import { history } from "@/store/history";
@@ -60,7 +61,7 @@ export function OverlayLayer() {
       const commit = () => {
         el.removeAttribute("contenteditable");
         const txt = el.innerText.replace(/\u00A0/g, " ").replace(/\n$/, "");
-        if (txt !== o.text) { o.text = txt; history.push("Texto editado"); }
+        if (txt !== o.text) { o.text = txt; history.push(tr("Texto editado")); }
         repaint();
       };
       el.addEventListener("blur", commit, { once: true });
@@ -128,17 +129,17 @@ export function OverlayLayer() {
     if (tool === "text") {
       mode.current = null;
       const o = objectService.add<TextObj>({
-        type: "text", x: p.x, y: p.y, w: 190, h: 26, text: "Escribe aquí",
+        type: "text", x: p.x, y: p.y, w: 190, h: 26, text: tr("Escribe aquí"),
         font: style.font, size: style.size, bold: style.bold, italic: style.italic,
         underline: style.underline, align: style.align, textColor: style.textColor, opacity: 1,
-      }, "Texto agregado");
+      }, tr("Texto agregado"));
       setSt({ tool: "select" });
       startEditing(o.id);
       return;
     }
     if (tool === "note") {
       mode.current = null;
-      objectService.add<NoteObj>({ type: "note", x: p.x, y: p.y, w: 170, h: 92, text: "Comentario", color: "#e0c15a", opacity: 1 }, "Comentario agregado");
+      objectService.add<NoteObj>({ type: "note", x: p.x, y: p.y, w: 170, h: 92, text: tr("Comentario"), color: "#e0c15a", opacity: 1 }, tr("Comentario agregado"));
       setSt({ tool: "select" });
       return;
     }
@@ -200,17 +201,17 @@ export function OverlayLayer() {
       if (d.__red) {
         const arr = marksOf(curPid());
         if (d.w < 4 || d.h < 4) arr.splice(arr.indexOf(d as unknown as RedactRect), 1);
-        else history.push("Zona marcada para redacción");
+        else history.push(tr("Zona marcada para redacción"));
       } else {
         const tiny = d.type === "ink" ? (d.pts as unknown[]).length < 3
           : d.x1 !== undefined ? Math.hypot(d.x2 - d.x1, d.y2 - d.y1) < 3
           : d.w < 4 || d.h < 4;
         const arr = objectsOf(curPid());
         if (tiny) arr.splice(arr.indexOf(d as unknown as PdfObject), 1);
-        else { setSt({ selObj: d.id! }); history.push("Anotación agregada"); }
+        else { setSt({ selObj: d.id! }); history.push(tr("Anotación agregada")); }
       }
     } else if ((mode.current === "move" || mode.current === "resize") && d) {
-      history.push(mode.current === "move" ? "Objeto movido" : "Objeto redimensionado");
+      history.push(mode.current === "move" ? tr("Objeto movido") : tr("Objeto redimensionado"));
     }
     mode.current = null; draft.current = null; orig.current = null; start.current = null;
     repaint();

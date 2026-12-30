@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { openDialog } from "@/ui/DialogHost";
 import { protectPdf, removeProtection } from "@/services/cryptoService";
 import { toast } from "@/ui/toast";
@@ -11,7 +12,7 @@ const INITIAL: Form = { user: "", owner: "", allowPrint: true, allowModify: fals
 
 export async function openSecurityDialog() {
   const res = (await openDialog<Form>({
-    title: "Contraseña y permisos",
+    title: tr("Contraseña y permisos"),
     width: 600,
     initial: INITIAL,
     body: (form, setForm) => {
@@ -26,48 +27,44 @@ export async function openSecurityDialog() {
       return (
         <>
           <p className="mt-0">
-            El documento se cifra con <b>AES-256</b> usando qpdf. La contraseña de usuario es la que pide el
-            lector al abrir; la de propietario permite saltarse las restricciones sin quitar el cifrado.
+            {tr("El documento se cifra con")}{" "}<b>AES-256</b>{" "}{tr("usando qpdf. La contraseña de usuario es la que pide el lector al abrir; la de propietario permite saltarse las restricciones sin quitar el cifrado.")}
           </p>
           <div className="mb-2 flex items-center gap-2">
-            <span className="lbl w-28">Contraseña</span>
+            <span className="lbl w-28">{tr("Contraseña")}</span>
             <input type="password" autoComplete="new-password" value={f.user}
-              onChange={(e) => setForm({ ...f, user: e.target.value })} placeholder="Para abrir el documento" />
+              onChange={(e) => setForm({ ...f, user: e.target.value })} placeholder={tr("Para abrir el documento")} />
           </div>
           <div className="mb-3 flex items-center gap-2">
-            <span className="lbl w-28">De propietario</span>
+            <span className="lbl w-28">{tr("De propietario")}</span>
             <input type="password" autoComplete="new-password" value={f.owner}
-              onChange={(e) => setForm({ ...f, owner: e.target.value })} placeholder="Opcional: se usa la misma si lo dejas vacío" />
+              onChange={(e) => setForm({ ...f, owner: e.target.value })} placeholder={tr("Opcional: se usa la misma si lo dejas vacío")} />
           </div>
-          <span className="lbl">Permisos para quien abra con la contraseña de usuario</span>
+          <span className="lbl">{tr("Permisos para quien abra con la contraseña de usuario")}</span>
           <div className="mt-2 flex flex-col gap-2">
-            {chk("allowPrint", "Permitir imprimir", "Si lo desmarcas, el lector bloquea la impresión.")}
-            {chk("allowModify", "Permitir modificar", "Editar, anotar o reorganizar páginas.")}
-            {chk("allowCopy", "Permitir copiar texto", "Extraer contenido con copiar y pegar.")}
+            {chk("allowPrint", tr("Permitir imprimir"), tr("Si lo desmarcas, el lector bloquea la impresión."))}
+            {chk("allowModify", tr("Permitir modificar"), tr("Editar, anotar o reorganizar páginas."))}
+            {chk("allowCopy", tr("Permitir copiar texto"), tr("Extraer contenido con copiar y pegar."))}
           </div>
           <div className="warnbox">
-            Los permisos son una señal que los lectores respetan por convención, no una barrera criptográfica:
-            quien tenga la contraseña puede sortearlos con herramientas especializadas. Lo que sí protege de
-            verdad es el cifrado en sí, que impide abrir el archivo sin la contraseña.
+            {tr("Los permisos son una señal que los lectores respetan por convención, no una barrera criptográfica: quien tenga la contraseña puede sortearlos con herramientas especializadas. Lo que sí protege de verdad es el cifrado en sí, que impide abrir el archivo sin la contraseña.")}
           </div>
           <div className="note-inline mt-3">
-            Se descargará una copia cifrada. El documento que tienes abierto aquí sigue sin cifrar para que
-            puedas continuar editándolo.
+            {tr("Se descargará una copia cifrada. El documento que tienes abierto aquí sigue sin cifrar para que puedas continuar editándolo.")}
           </div>
         </>
       );
     },
     buttons: [
-      { label: "Cancelar", value: null },
-      { label: "Quitar protección", value: "decrypt" },
-      { label: "Cifrar y descargar", kind: "primary", value: "encrypt" },
+      { label: tr("Cancelar"), value: null },
+      { label: tr("Quitar protección"), value: "decrypt" },
+      { label: tr("Cifrar y descargar"), kind: "primary", value: "encrypt" },
     ],
     resolveWith: (b, f) => (b === null ? null : { action: b, form: f }),
   })) as { action: string; form: Form } | null;
 
   if (!res) return;
   if (res.action === "decrypt") { await removeProtection(); return; }
-  if (!res.form.user.trim()) { toast.warn("Escribe una contraseña de apertura."); return; }
+  if (!res.form.user.trim()) { toast.warn(tr("Escribe una contraseña de apertura.")); return; }
   await protectPdf({
     userPassword: res.form.user,
     ownerPassword: res.form.owner,

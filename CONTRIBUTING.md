@@ -15,6 +15,10 @@ Gracias por ayudar a mejorar PDF Pro.
 3. Si una función tiene límites, la interfaz y el README lo dicen.
 4. Las librerías nuevas deben permitir redistribución y quedar anotadas en `THIRD_PARTY.md`.
 
+## Textos e idiomas
+
+Los textos se escriben en español dentro de `tr("…")` y su traducción va en `src/i18n/en.ts`. Si falta una, `npm run typecheck` falla.
+
 ## Enviar un cambio
 
 1. Crea una rama desde `main`.

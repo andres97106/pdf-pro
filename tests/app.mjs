@@ -33,7 +33,7 @@ const servidor = await preview({ preview: { port: 4179, strictPort: true } });
 const origen = "http://localhost:4179";
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
-  const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", locale: "es-CO" });
   const externas = [];
   const errores = [];
   await contexto.route((url) => /^https?:$/.test(url.protocol) && url.origin !== origen, (r) => {
@@ -109,6 +109,14 @@ try {
   const bloqueado = await PDFDocument.load(protegido).then(() => false, () => true);
   const abierto = await PDFDocument.load(protegido, { password: "clave-de-prueba" });
   comprobar(bloqueado && abierto.getPageCount() === 4, "el PDF cifrado solo abre con la contraseña");
+
+  await p.getByRole("button", { name: "Switch to English" }).click();
+  await p.getByRole("button", { name: "Undo (Ctrl+Z)" }).waitFor();
+  comprobar(await p.locator(".thumb").count() === 4, "cambiar a inglés conserva el documento abierto");
+  const ingles = await (await navegador.newContext({ locale: "en-US", serviceWorkers: "block" })).newPage();
+  await ingles.goto(origen);
+  await ingles.getByText("Open a PDF to get started").waitFor();
+  comprobar(await ingles.title() === "PDF Pro — Document editor", "un navegador en inglés abre la interfaz en inglés");
 
   comprobar(externas.length === 0, "ninguna conexión externa" + (externas.length ? ": " + externas.join(", ") : ""));
   comprobar(errores.length === 0, "ningún error en la consola" + (errores.length ? ": " + errores.join(" | ") : ""));

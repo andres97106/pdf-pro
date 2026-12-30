@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
 
@@ -39,7 +40,7 @@ async function renderPage(
 /** PDF → imágenes. Cada página se descarga como archivo independiente. */
 export async function exportImages(pages: number[], dpi: number, format: ImgFormat, quality: number) {
   if (!pages.length) return;
-  setSt({ busy: "Generando imágenes…" });
+  setSt({ busy: tr("Generando imágenes…") });
   let tmp: pdfjs.PDFDocumentProxy | null = null;
   try {
     const baked = await bake();
@@ -47,15 +48,15 @@ export async function exportImages(pages: number[], dpi: number, format: ImgForm
     const ext = format === "image/png" ? "png" : "jpg";
     for (let k = 0; k < pages.length; k++) {
       const i = pages[k];
-      setSt({ busy: `Generando imagen ${k + 1} de ${pages.length}…` });
+      setSt({ busy: tr("Generando imagen {0} de {1}…", k + 1, pages.length) });
       const img = await renderPage(tmp, i, dpi, format, quality);
-      download(fromBase64(img.data), `${baseName(st().name)}_pag${i + 1}.${ext}`, format);
+      download(fromBase64(img.data), tr("{0}_pag{1}.{2}", baseName(st().name), i + 1, ext), format);
       await new Promise((r) => setTimeout(r, 200));   // el navegador limita descargas simultáneas
     }
-    toast.ok(`Se generaron ${pages.length} imagen(es) a ${dpi} DPI.`);
+    toast.ok(tr("Se generaron {0} imagen(es) a {1} DPI.", pages.length, dpi));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudieron generar las imágenes: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudieron generar las imágenes: ") + ((e as Error).message ?? e));
   } finally {
     if (tmp) { try { await tmp.loadingTask.destroy(); } catch { /* noop */ } }
     setSt({ busy: null });
@@ -65,8 +66,8 @@ export async function exportImages(pages: number[], dpi: number, format: ImgForm
 /** Imágenes → PDF. Una página por imagen, del tamaño exacto de la imagen. */
 export async function imagesToPdf(files: File[]) {
   const usable = files.filter((f) => /image\/(png|jpeg)/.test(f.type));
-  if (!usable.length) { toast.error("Selecciona imágenes PNG o JPG."); return; }
-  setSt({ busy: "Creando el PDF…" });
+  if (!usable.length) { toast.error(tr("Selecciona imágenes PNG o JPG.")); return; }
+  setSt({ busy: tr("Creando el PDF…") });
   try {
     const doc = await PDFDocument.create();
     let skipped = 0;
@@ -84,12 +85,12 @@ export async function imagesToPdf(files: File[]) {
         skipped++;
       }
     }
-    if (!doc.getPageCount()) { toast.error("Ninguna imagen se pudo incrustar."); return; }
-    download(await doc.save(), "imagenes.pdf");
-    toast.ok(`PDF creado con ${doc.getPageCount()} página(s)${skipped ? ` · ${skipped} imagen(es) omitida(s)` : ""}.`);
+    if (!doc.getPageCount()) { toast.error(tr("Ninguna imagen se pudo incrustar.")); return; }
+    download(await doc.save(), tr("imagenes.pdf"));
+    toast.ok(tr("PDF creado con {0} página(s){1}.", doc.getPageCount(), skipped ? tr(" · {0} imagen(es) omitida(s)", skipped) : ""));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo crear el PDF: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudo crear el PDF: ") + ((e as Error).message ?? e));
   } finally { setSt({ busy: null }); }
 }
 
@@ -103,7 +104,7 @@ export async function imagesToPdf(files: File[]) {
 export async function compressPdf(dpi: number, quality: number) {
   const s = st();
   if (!s.bytes) return;
-  setSt({ busy: "Comprimiendo…" });
+  setSt({ busy: tr("Comprimiendo…") });
   let tmp: pdfjs.PDFDocumentProxy | null = null;
   try {
     const baked = await bake();
@@ -111,7 +112,7 @@ export async function compressPdf(dpi: number, quality: number) {
     tmp = await pdfjs.getDocument({ data: new Uint8Array(baked) }).promise;
     const out = await PDFDocument.create();
     for (let i = 0; i < s.pageIds.length; i++) {
-      setSt({ busy: `Comprimiendo página ${i + 1} de ${s.pageIds.length}…` });
+      setSt({ busy: tr("Comprimiendo página {0} de {1}…", i + 1, s.pageIds.length) });
       const img = await renderPage(tmp, i, dpi, "image/jpeg", quality);
       const embedded = await out.embedJpg(fromBase64(img.data));
       const page = out.addPage([img.w, img.h]);
@@ -124,19 +125,19 @@ export async function compressPdf(dpi: number, quality: number) {
     const pct = ((1 - after / before) * 100).toFixed(1);
     if (after >= before) {
       const go = await dialog.confirm(
-        "El archivo no se redujo",
-        `El resultado pesa ${bytesToSize(after)} frente a los ${bytesToSize(before)} originales: la compresión no sirvió aquí. Suele pasar en documentos de texto, donde convertir a imagen añade peso y además quita el texto buscable. ¿Descargarlo igualmente?`,
-        "Descargar igualmente",
+        tr("El archivo no se redujo"),
+        tr("El resultado pesa {0} frente a los {1} originales: la compresión no sirvió aquí. Suele pasar en documentos de texto, donde convertir a imagen añade peso y además quita el texto buscable. ¿Descargarlo igualmente?", bytesToSize(after), bytesToSize(before)),
+        tr("Descargar igualmente"),
       );
       if (!go) return;
     }
     download(bytes, `${baseName(s.name)}_comprimido.pdf`);
     toast.ok(after < before
-      ? `Comprimido: ${bytesToSize(before)} → ${bytesToSize(after)} (${pct} % menos).`
-      : `Descargado, pero sin reducción de tamaño.`);
+      ? tr("Comprimido: {0} → {1} ({2} % menos).", bytesToSize(before), bytesToSize(after), pct)
+      : tr("Descargado, pero sin reducción de tamaño."));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo comprimir: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudo comprimir: ") + ((e as Error).message ?? e));
   } finally {
     if (tmp) { try { await tmp.loadingTask.destroy(); } catch { /* noop */ } }
     setSt({ busy: null });

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { setSt, st, useStore } from "@/store/useStore";
 import { fragments, guessFont, lineAt } from "./textService";
 import { sampler } from "@/utils/sampler";
@@ -23,11 +24,11 @@ export async function editTextAt(pt: { x: number; y: number }) {
   const s = st();
   const items = await fragments(s.cur);
   if (!items.length) {
-    toast.warn("Esta página no tiene texto seleccionable. Si es un escaneo, ejecuta el OCR desde la pestaña Avanzado.");
+    toast.warn(tr("Esta página no tiene texto seleccionable. Si es un escaneo, ejecuta el OCR desde la pestaña Avanzado."));
     return;
   }
   const b = lineAt(items, pt);
-  if (!b) { toast.info("No hay texto en ese punto. Haz clic justo sobre un renglón."); return; }
+  if (!b) { toast.info(tr("No hay texto en ese punto. Haz clic justo sobre un renglón.")); return; }
   if (!(await warnCover())) return;
 
   const rect = { x: b.x, y: b.y + b.size * 0.80, w: b.w, h: b.size * 1.02 };
@@ -43,7 +44,7 @@ export async function editTextAt(pt: { x: number; y: number }) {
   };
   arr.push(t);
   setSt({ selObj: t.id, tool: "select" });
-  history.push("Renglón convertido en texto editable");
+  history.push(tr("Renglón convertido en texto editable"));
   useStore.getState().bump();
   window.dispatchEvent(new CustomEvent("pdfpro:edit-object", { detail: t.id }));
 }

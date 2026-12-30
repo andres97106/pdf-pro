@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { st } from "@/store/useStore";
 import { objectService } from "./objectService";
 import { setSt } from "@/store/useStore";
@@ -69,7 +70,7 @@ export function signatureFromImage(url: string, removeWhite: boolean): Promise<s
       }
       res(trimCanvas(c));
     };
-    im.onerror = () => { toast.error("No se pudo leer la imagen de firma."); res(null); };
+    im.onerror = () => { toast.error(tr("No se pudo leer la imagen de firma.")); res(null); };
     im.src = url;
   });
 }
@@ -84,7 +85,7 @@ export async function placeSignature(dataUrl: string) {
   objectService.add<ImageObj>({
     type: "image", x: vp.width * 0.55, y: vp.height * 0.18 + h, w, h,
     data: dataUrl.split(",")[1], mime: "image/png", opacity: 1,
-  }, "Firma colocada");
+  }, tr("Firma colocada"));
   setSt({ tool: "select" });
-  toast.ok("Firma insertada. Arrástrala a su sitio y ajusta el tamaño desde la esquina.");
+  toast.ok(tr("Firma insertada. Arrástrala a su sitio y ajusta el tamaño desde la esquina."));
 }
