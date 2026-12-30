@@ -1,5 +1,6 @@
 {
   "name": "pdf-lib-scrub",
+  "private": true,
   "version": "0.1.0",
   "description": "Really delete removed pages and unused objects from PDFs made with pdf-lib",
   "keywords": ["pdf", "pdf-lib", "redact", "redaction", "privacy", "remove-page", "orphan-objects"],

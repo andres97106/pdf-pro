@@ -8,17 +8,13 @@ No dependencies. Works with `pdf-lib` 1.17 and `@cantoo/pdf-lib` 2, in Node.js a
 
 ## Install
 
-```bash
-npm install pdf-lib-scrub
-```
-
-This package is ESM only.
+It is not on npm yet. Copy [`src/index.ts`](src/index.ts) into your project: it is a single file with no dependencies.
 
 ## Delete a page
 
 ```js
 import { PDFDocument } from "pdf-lib";
-import { pruneOrphans, removePageForGood } from "pdf-lib-scrub";
+import { pruneOrphans, removePageForGood } from "./pdf-lib-scrub";
 
 const doc = await PDFDocument.load(bytes);
 removePageForGood(doc, 0);
@@ -31,7 +27,7 @@ const clean = await doc.save();
 Drawing a black box does not delete the text under it. Replace the page with an image that already has the black areas, then clean up:
 
 ```js
-import { dropTextCopies, pruneOrphans, removePageForGood } from "pdf-lib-scrub";
+import { dropTextCopies, pruneOrphans, removePageForGood } from "./pdf-lib-scrub";
 
 const image = await doc.embedPng(redactedPagePng); // you render this, for example with pdf.js
 const { width, height } = doc.getPage(0).getSize();
