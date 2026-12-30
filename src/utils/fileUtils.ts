@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+
 export const readBytes = async (f: File): Promise<Uint8Array> =>
   new Uint8Array(await f.arrayBuffer());
 
@@ -30,6 +32,6 @@ export const imageSize = (url: string) =>
   new Promise<{ w: number; h: number }>((res, rej) => {
     const im = new Image();
     im.onload = () => res({ w: im.naturalWidth, h: im.naturalHeight });
-    im.onerror = () => rej(new Error("No se pudo leer la imagen."));
+    im.onerror = () => rej(new Error(tr("No se pudo leer la imagen.")));
     im.src = url;
   });

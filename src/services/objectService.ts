@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { OBJECT_LABEL } from "@/components/toolLabels";
 import { curPid, objectsOf, setSt, st, useStore } from "@/store/useStore";
 import { history } from "@/store/history";
 import { uid } from "@/utils/pdfUtils";
@@ -33,7 +35,7 @@ export const objectService = {
         const type = objs[pid][i].type;
         objs[pid].splice(i, 1);
         if (st().selObj === id) setSt({ selObj: null });
-        history.push(`Objeto eliminado (${type})`);
+        history.push(tr("Objeto eliminado ({0})", tr(OBJECT_LABEL[type])));
         useStore.getState().bump();
         return;
       }

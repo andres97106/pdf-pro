@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { Snapshot } from "@/types";
 import { setSt, st, useStore } from "./useStore";
 import { reloadViewer } from "@/services/pdfService";
@@ -52,23 +53,23 @@ export const history = {
     if (s.busy || s.histIdx <= 0) return;
     const from = s.history[s.histIdx];
     const to = s.history[s.histIdx - 1];
-    setSt({ busy: "Actualizando el documento…" });
+    setSt({ busy: tr("Actualizando el documento…") });
     try {
       await this.apply(to, from.bytes !== to.bytes);
       setSt({ histIdx: s.histIdx - 1 });
     } finally { setSt({ busy: null }); }
-    toast.info("Deshecho: " + from.label);
+    toast.info(tr("Deshecho: ") + from.label);
   },
   async redo() {
     const s = st();
     if (s.busy || s.histIdx >= s.history.length - 1) return;
     const from = s.history[s.histIdx];
     const to = s.history[s.histIdx + 1];
-    setSt({ busy: "Actualizando el documento…" });
+    setSt({ busy: tr("Actualizando el documento…") });
     try {
       await this.apply(to, from.bytes !== to.bytes);
       setSt({ histIdx: s.histIdx + 1 });
     } finally { setSt({ busy: null }); }
-    toast.info("Rehecho: " + to.label);
+    toast.info(tr("Rehecho: ") + to.label);
   },
 };

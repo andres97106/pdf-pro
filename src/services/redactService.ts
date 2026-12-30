@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import * as pdfjs from "pdfjs-dist";
 import { setSt, st, useStore } from "@/store/useStore";
 import { loadLib, reloadViewer, clearThumbs } from "./pdfService";
@@ -24,28 +25,28 @@ export const redactService = {
 
   clearPage() {
     const pid = st().pageIds[st().cur];
-    if (!st().redactions[pid]?.length) { toast.info("Esta página no tiene zonas marcadas."); return; }
+    if (!st().redactions[pid]?.length) { toast.info(tr("Esta página no tiene zonas marcadas.")); return; }
     const redactions = { ...st().redactions };
     delete redactions[pid];
     setSt({ redactions });
-    history.push("Marcas de redacción quitadas");
+    history.push(tr("Marcas de redacción quitadas"));
     useStore.getState().bump();
   },
 
   clearAll() {
-    if (!this.count()) { toast.info("No hay zonas marcadas."); return; }
+    if (!this.count()) { toast.info(tr("No hay zonas marcadas.")); return; }
     setSt({ redactions: {} });
-    history.push("Todas las marcas de redacción quitadas");
+    history.push(tr("Todas las marcas de redacción quitadas"));
     useStore.getState().bump();
   },
 
   async apply() {
     const total = this.count();
-    if (!total) { toast.warn("Marca primero las zonas con la herramienta Redactar."); return; }
+    if (!total) { toast.warn(tr("Marca primero las zonas con la herramienta Redactar.")); return; }
     const npages = Object.values(st().redactions).filter((v) => v.length).length;
     if (!(await dialog.redactWarning(total, npages))) return;
 
-    setSt({ busy: "Aplicando redacción…" });
+    setSt({ busy: tr("Aplicando redacción…") });
     let tmp: pdfjs.PDFDocumentProxy | null = null;
     try {
       // aplanar primero lo que haya encima, para no perderlo al rasterizar
@@ -96,12 +97,12 @@ export const redactService = {
       await tmp.loadingTask.destroy(); tmp = null;
       textCache.clear(); sampler.clear(); clearThumbs(); findService.clear();
       await reloadViewer({ bytes: out, pageIds: ids, rot, objects: {}, redactions: {}, selObj: null });
-      history.push(`Redacción aplicada (${total} zona(s))`);
+      history.push(tr("Redacción aplicada ({0} zona(s))", total));
       useStore.getState().bump();
-      toast.ok("Redacción aplicada. El contenido bajo las zonas negras ya no existe en el documento.");
+      toast.ok(tr("Redacción aplicada. El contenido bajo las zonas negras ya no existe en el documento."));
     } catch (e) {
       console.error(e);
-      toast.error("No se pudo aplicar la redacción: " + ((e as Error).message ?? e));
+      toast.error(tr("No se pudo aplicar la redacción: ") + ((e as Error).message ?? e));
       if (tmp) { try { await tmp.loadingTask.destroy(); } catch { /* noop */ } }
     } finally {
       setSt({ busy: null });

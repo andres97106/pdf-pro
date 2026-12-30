@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -43,36 +44,36 @@ const isEncryptedError = (e: unknown) =>
 
 export async function openFile(file: File) {
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
-    toast.error("Ese archivo no es un PDF. Formatos aceptados: .pdf");
+    toast.error(tr("Ese archivo no es un PDF. Formatos aceptados: .pdf"));
     return;
   }
   if (file.size > 200 * 1024 * 1024) {
     const go = await dialog.confirm(
-      "Archivo muy grande",
-      `El archivo pesa ${bytesToSize(file.size)}. Por encima de 200 MB puede agotarse la memoria de la pestaña. ¿Intentarlo de todos modos?`,
-      "Abrir de todos modos",
+      tr("Archivo muy grande"),
+      tr("El archivo pesa {0}. Por encima de 200 MB puede agotarse la memoria de la pestaña. ¿Intentarlo de todos modos?", bytesToSize(file.size)),
+      tr("Abrir de todos modos"),
     );
     if (!go) return;
   }
-  setSt({ busy: "Abriendo documento…" });
+  setSt({ busy: tr("Abriendo documento…") });
   try {
     const bytes = await readBytes(file);
     let doc = null;
     try {
       doc = await loadLib(bytes);
     } catch (e) {
-      if (!isEncryptedError(e)) throw new Error("El archivo parece dañado o no es un PDF válido.");
+      if (!isEncryptedError(e)) throw new Error(tr("El archivo parece dañado o no es un PDF válido."));
       // pedir contraseña, con reintentos
       for (let i = 0; i < 3 && !doc; i++) {
         const pw = await dialog.password(i > 0);
         if (pw === null) { setSt({ busy: null }); return; }
         try { doc = await loadLib(bytes, pw); }
-        catch { if (i === 2) throw new Error("Contraseña incorrecta tres veces. No se abrió el documento."); }
+        catch { if (i === 2) throw new Error(tr("Contraseña incorrecta tres veces. No se abrió el documento.")); }
       }
     }
     if (!doc) return;
     const n = doc.getPageCount();
-    if (n === 0) throw new Error("El documento no contiene páginas.");
+    if (n === 0) throw new Error(tr("El documento no contiene páginas."));
 
     const pages = doc.getPages();
     const pageIds: string[] = [];
@@ -91,11 +92,11 @@ export async function openFile(file: File) {
       pageIds, rot, objects: {}, redactions: {},
       cur: 0, sel: new Set<number>(), selObj: null, fitMode: "width",
     });
-    history.reset("Documento abierto");
-    toast.ok(`${file.name} · ${n} ${n === 1 ? "página" : "páginas"}`);
+    history.reset(tr("Documento abierto"));
+    toast.ok(`${file.name} · ${n} ${n === 1 ? tr("página") : tr("páginas")}`);
   } catch (e) {
     console.error(e);
-    toast.error((e as Error).message || "No se pudo abrir el documento.");
+    toast.error((e as Error).message || tr("No se pudo abrir el documento."));
   } finally {
     setSt({ busy: null });
   }
@@ -109,7 +110,7 @@ export async function mutate(
 ) {
   const s = st();
   if (!s.bytes) return;
-  setSt({ busy: opts.busy ?? "Aplicando cambios…" });
+  setSt({ busy: opts.busy ?? tr("Aplicando cambios…") });
   try {
     const doc = await loadLib(s.bytes);
     const ids = s.pageIds.slice();
@@ -133,7 +134,7 @@ export async function mutate(
     if (opts.toast !== false) toast.ok(label);
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo completar la operación: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudo completar la operación: ") + ((e as Error).message ?? e));
   } finally {
     setSt({ busy: null });
   }
@@ -166,9 +167,9 @@ export async function closeDoc() {
   const s = st();
   if (s.dirty) {
     const ok = await dialog.confirm(
-      "Cerrar documento",
-      "Hay cambios sin guardar. Si cierras ahora se perderán. ¿Cerrar de todos modos?",
-      "Cerrar sin guardar", "danger",
+      tr("Cerrar documento"),
+      tr("Hay cambios sin guardar. Si cierras ahora se perderán. ¿Cerrar de todos modos?"),
+      tr("Cerrar sin guardar"), "danger",
     );
     if (!ok) return;
   }

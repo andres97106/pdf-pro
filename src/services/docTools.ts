@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
 import { loadLib } from "./pdfService";
@@ -17,25 +18,25 @@ export async function readForMerge(files: File[]): Promise<MergeEntry[]> {
       const d = await loadLib(bytes);
       out.push({ name: f.name, bytes, pages: d.getPageCount() });
     } catch {
-      toast.error(`Se omitió “${f.name}”: no se pudo leer (¿protegido o dañado?).`);
+      toast.error(tr("Se omitió “{0}”: no se pudo leer (¿protegido o dañado?).", f.name));
     }
   }
   return out;
 }
 
 export async function mergeDocs(entries: MergeEntry[]) {
-  setSt({ busy: "Combinando…" });
+  setSt({ busy: tr("Combinando…") });
   try {
     const out = await PDFDocument.create();
     for (const e of entries) {
       const src = await loadLib(e.bytes);
       (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
     }
-    download(await out.save(), "combinado.pdf");
-    toast.ok(`Se combinaron ${entries.length} archivos (${out.getPageCount()} páginas).`);
+    download(await out.save(), tr("combinado.pdf"));
+    toast.ok(tr("Se combinaron {0} archivos ({1} páginas).", entries.length, out.getPageCount()));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo combinar: " + (e as Error).message);
+    toast.error(tr("No se pudo combinar: ") + (e as Error).message);
   } finally { setSt({ busy: null }); }
 }
 
@@ -53,22 +54,22 @@ export function parseRange(str: string, n: number): number[] {
 
 export async function splitDoc(groups: number[][]) {
   if (groups.length > 60) {
-    const ok = await dialog.confirm("Muchos archivos", `Se generarán ${groups.length} descargas. ¿Continuar?`, "Continuar");
+    const ok = await dialog.confirm(tr("Muchos archivos"), tr("Se generarán {0} descargas. ¿Continuar?", groups.length), tr("Continuar"));
     if (!ok) return;
   }
-  setSt({ busy: "Dividiendo documento…" });
+  setSt({ busy: tr("Dividiendo documento…") });
   try {
     const srcBytes = await bake();
     for (let g = 0; g < groups.length; g++) {
       const src = await loadLib(srcBytes);
       const out = await PDFDocument.create();
       (await out.copyPages(src, groups[g])).forEach((p) => out.addPage(p));
-      download(await out.save(), `${baseName(st().name)}_parte${g + 1}.pdf`);
+      download(await out.save(), tr("{0}_parte{1}.pdf", baseName(st().name), g + 1));
       await new Promise((r) => setTimeout(r, 220));   // el navegador limita descargas simultáneas
     }
-    toast.ok(`Se generaron ${groups.length} archivo(s).`);
+    toast.ok(tr("Se generaron {0} archivo(s).", groups.length));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo dividir: " + (e as Error).message);
+    toast.error(tr("No se pudo dividir: ") + (e as Error).message);
   } finally { setSt({ busy: null }); }
 }

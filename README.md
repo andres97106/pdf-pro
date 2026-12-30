@@ -7,7 +7,7 @@
 
 A PDF editor that runs entirely in your browser. Your documents are never uploaded to a server.
 
-**[Try the live demo](https://andres97106.github.io/pdf-pro/)** – no install, no account. The interface is in Spanish for now.
+**[Try the live demo](https://andres97106.github.io/pdf-pro/)** – no install, no account. The interface is available in English and Spanish.
 
 ![Redacting personal data in PDF Pro](docs/img/demo.gif)
 
@@ -47,7 +47,7 @@ npm install
 npm run dev
 ```
 
-Prefer a single file? Download [`archivo-unico/pdf-pro.html`](archivo-unico/pdf-pro.html) and open it in Chrome or Edge. It also exports to Word, Excel, CSV, HTML, Markdown and plain text. It downloads its libraries from public CDNs, so it needs a connection.
+Prefer a single file? Download [`archivo-unico/pdf-pro.html`](archivo-unico/pdf-pro.html) and open it in Chrome or Edge. It also exports to Word, Excel, CSV, HTML, Markdown and plain text. This version is only in Spanish. It downloads its libraries from public CDNs, so it needs a connection.
 
 ## What goes over the network
 
@@ -72,7 +72,7 @@ npx playwright install chromium   # first time only
 npm test
 ```
 
-The tests drive the app in a real browser and inspect the downloaded files. They cover page operations, undo, redaction and encryption. OCR, signatures, compression and Office export are not covered yet.
+The tests drive the app in a real browser and inspect the downloaded files. They cover page operations, undo, redaction, encryption and the language switch. OCR, signatures, compression and Office export are not covered yet.
 
 ## Contributing
 

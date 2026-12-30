@@ -6,7 +6,7 @@ Editor y gestor de PDF que funciona **por completo dentro del navegador**. Los
 documentos no se suben a ningún servidor: se abren, se editan y se descargan en
 la misma pestaña.
 
-**[Probar la demo](https://andres97106.github.io/pdf-pro/)** – sin instalar nada ni crear una cuenta.
+**[Probar la demo](https://andres97106.github.io/pdf-pro/)** – sin instalar nada ni crear una cuenta. Disponible en español e inglés.
 
 ![Redacción de datos personales en PDF Pro](docs/img/demo.gif)
 
@@ -98,6 +98,7 @@ src/
   components/           React: sólo presentación e interacción
   ui/                   avisos y diálogos con API imperativa
   hooks/                teclado y conversión de coordenadas
+  i18n/                 textos en inglés y cambio de idioma
   utils/                utilidades de PDF, archivos y muestreo de color
 ```
 

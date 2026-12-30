@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import wasmUrl from "@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url";
 import { setSt, st } from "@/store/useStore";
 import { bake } from "./exportService";
@@ -37,7 +38,7 @@ async function run(input: Uint8Array, args: (inPath: string, outPath: string) =>
   fs.writeFile(IN, input);
   const code = q.callMain(args(IN, OUT));
   // qpdf devuelve 3 en advertencias recuperables; sólo >3 es error real
-  if (code !== 0 && code !== 3) throw new Error(`qpdf terminó con código ${code}`);
+  if (code !== 0 && code !== 3) throw new Error(tr("qpdf terminó con código {0}", code));
   const out = fs.readFile(OUT);
   try { fs.unlink(IN); fs.unlink(OUT); } catch { /* noop */ }
   return out;
@@ -54,7 +55,7 @@ export interface ProtectOptions {
 export async function protectPdf(o: ProtectOptions) {
   const s = st();
   if (!s.bytes) return;
-  setSt({ busy: "Cifrando el documento…" });
+  setSt({ busy: tr("Cifrando el documento…") });
   try {
     const source = await bake();
     const args = (IN: string, OUT: string) => [
@@ -66,10 +67,10 @@ export async function protectPdf(o: ProtectOptions) {
     ];
     const out = await run(source, args);
     download(out, `${baseName(s.name)}_protegido.pdf`);
-    toast.ok("PDF cifrado con AES-256 y descargado. El documento abierto aquí sigue sin cifrar.");
+    toast.ok(tr("PDF cifrado con AES-256 y descargado. El documento abierto aquí sigue sin cifrar."));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo cifrar: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudo cifrar: ") + ((e as Error).message ?? e));
   } finally { setSt({ busy: null }); }
 }
 
@@ -79,13 +80,13 @@ export async function protectPdf(o: ProtectOptions) {
 export async function removeProtection() {
   const s = st();
   if (!s.bytes) return;
-  setSt({ busy: "Quitando la protección…" });
+  setSt({ busy: tr("Quitando la protección…") });
   try {
     const out = await run(await bake(), (IN, OUT) => ["--decrypt", "--", IN, OUT]);
     download(out, `${baseName(s.name)}_sin_proteccion.pdf`);
-    toast.ok("Se descargó una copia sin cifrado ni restricciones.");
+    toast.ok(tr("Se descargó una copia sin cifrado ni restricciones."));
   } catch (e) {
     console.error(e);
-    toast.error("No se pudo quitar la protección: " + ((e as Error).message ?? e));
+    toast.error(tr("No se pudo quitar la protección: ") + ((e as Error).message ?? e));
   } finally { setSt({ busy: null }); }
 }

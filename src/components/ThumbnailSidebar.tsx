@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { RotateCcw, RotateCw, Copy, Trash2 } from "lucide-react";
 import { setSt, st, useStore } from "@/store/useStore";
@@ -61,18 +62,18 @@ function Thumb({ index }: { index: number }) {
       }}>
       <div className="sheet">
         {url
-          ? <img src={url} alt={`Miniatura de la página ${index + 1}`} />
+          ? <img src={url} alt={tr("Miniatura de la página {0}", index + 1)} />
           : <div className="aspect-[1/1.3] w-full bg-[repeating-linear-gradient(135deg,#eef1f5_0_8px,#e4e8ee_8px_16px)]" />}
       </div>
       <div className="mono mt-1.5 flex items-center gap-1.5 text-[10.5px] text-[var(--muted)]">
-        <span>Pág. {index + 1}</span>
+        <span>{tr("Pág.")}{" "}{index + 1}</span>
         {rot ? <span className="ml-auto text-[9.5px] text-[var(--accent)]">{rot}°</span> : null}
       </div>
       <div className="absolute top-2.5 right-2.5 hidden gap-0.5 rounded border border-[var(--line)] bg-[rgba(20,23,28,.92)] p-0.5 group-hover:flex">
-        <button className="qb !h-[22px] !w-[22px]" title="Rotar izquierda" onClick={(e) => act(e, () => pageService.rotate([index], -90))}><RotateCcw size={13} /></button>
-        <button className="qb !h-[22px] !w-[22px]" title="Rotar derecha" onClick={(e) => act(e, () => pageService.rotate([index], 90))}><RotateCw size={13} /></button>
-        <button className="qb !h-[22px] !w-[22px]" title="Duplicar" onClick={(e) => act(e, () => pageService.duplicate([index]))}><Copy size={13} /></button>
-        <button className="qb !h-[22px] !w-[22px] hover:!bg-[var(--danger-soft)] hover:!text-[var(--danger)]" title="Eliminar"
+        <button className="qb !h-[22px] !w-[22px]" title={tr("Rotar izquierda")} onClick={(e) => act(e, () => pageService.rotate([index], -90))}><RotateCcw size={13} /></button>
+        <button className="qb !h-[22px] !w-[22px]" title={tr("Rotar derecha")} onClick={(e) => act(e, () => pageService.rotate([index], 90))}><RotateCw size={13} /></button>
+        <button className="qb !h-[22px] !w-[22px]" title={tr("Duplicar")} onClick={(e) => act(e, () => pageService.duplicate([index]))}><Copy size={13} /></button>
+        <button className="qb !h-[22px] !w-[22px] hover:!bg-[var(--danger-soft)] hover:!text-[var(--danger)]" title={tr("Eliminar")}
           onClick={(e) => act(e, () => pageService.remove([index]))}><Trash2 size={13} /></button>
       </div>
     </div>
@@ -85,12 +86,12 @@ export function ThumbnailSidebar() {
   return (
     <aside className="flex w-[212px] min-h-0 flex-none flex-col border-r border-[var(--line)] bg-[var(--panel)]">
       <div className="flex h-8 flex-none items-center gap-2 border-b border-[var(--line-soft)] px-2.5">
-        <span className="lbl flex-1">Páginas</span>
+        <span className="lbl flex-1">{tr("Páginas")}</span>
         <span className="mono text-[11.5px] text-[var(--muted)]">{pdf ? pageIds.length : "—"}</span>
       </div>
       <div className="flex flex-1 flex-col gap-2.5 overflow-auto px-2 pt-2.5 pb-10">
         {!pdf
-          ? <p className="empty px-1">Las páginas del documento aparecerán aquí.</p>
+          ? <p className="empty px-1">{tr("Las páginas del documento aparecerán aquí.")}</p>
           : pageIds.map((pid, i) => <Thumb key={pid} index={i} />)}
       </div>
     </aside>

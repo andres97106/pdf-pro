@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import { setSt, st, useStore } from "@/store/useStore";
 import { openFile } from "@/services/pdfService";
@@ -43,7 +44,7 @@ export default function App() {
   useKeyboard(pick);
 
   const addImage = async (file: File) => {
-    if (!/image\/(png|jpeg)/.test(file.type)) { toast.error("Solo se aceptan imágenes PNG o JPG."); return; }
+    if (!/image\/(png|jpeg)/.test(file.type)) { toast.error(tr("Solo se aceptan imágenes PNG o JPG.")); return; }
     try {
       const data = toBase64(new Uint8Array(await file.arrayBuffer()));
       const url = `data:${file.type};base64,${data}`;
@@ -55,11 +56,11 @@ export default function App() {
       objectService.add<ImageObj>({
         type: "image", x: vp.width * 0.2, y: vp.height * 0.7, w, h,
         data, mime: file.type as ImageObj["mime"], opacity: 1,
-      }, "Imagen agregada");
+      }, tr("Imagen agregada"));
       setSt({ tool: "select" });
-      toast.ok("Imagen insertada. Arrástrala para colocarla y usa la esquina para redimensionar.");
+      toast.ok(tr("Imagen insertada. Arrástrala para colocarla y usa la esquina para redimensionar."));
     } catch (e) {
-      toast.error("No se pudo insertar la imagen: " + (e as Error).message);
+      toast.error(tr("No se pudo insertar la imagen: ") + (e as Error).message);
     }
   };
 
@@ -94,10 +95,10 @@ export default function App() {
     const imgs = files.filter((f) => /image\/(png|jpeg)/.test(f.type));
     if (imgs.length) {
       if (!st().pdf) { await imagesToPdf(imgs); return; }
-      toast.info("Usa Editar → Agregar imagen, o el menú Herramientas para convertir imágenes en un PDF nuevo.");
+      toast.info(tr("Usa Editar → Agregar imagen, o el menú Herramientas para convertir imágenes en un PDF nuevo."));
       return;
     }
-    toast.error("Formato no compatible. Suelta un archivo .pdf.");
+    toast.error(tr("Formato no compatible. Suelta un archivo .pdf."));
   };
 
   return (
@@ -127,7 +128,7 @@ export default function App() {
 
       {dragging && (
         <div className="fixed inset-0 z-[300] grid place-items-center border-[3px] border-dashed border-[var(--accent)] bg-[rgba(10,12,16,.75)] text-[15px] text-[var(--accent)]">
-          Suelta el PDF para abrirlo
+          {tr("Suelta el PDF para abrirlo")}
         </div>
       )}
 

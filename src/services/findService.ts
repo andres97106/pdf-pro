@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { setSt, st, useStore } from "@/store/useStore";
 import { fragments, rectOf } from "./textService";
 import { sampler } from "@/utils/sampler";
@@ -64,7 +65,7 @@ export const findService = {
     if (matches.length) await this.goto(0);
     else useStore.getState().bump();
     if (!matches.length && pagesWithoutText === s.pageIds.length) {
-      toast.warn("Ninguna página tiene texto seleccionable. Si es un escaneo, ejecuta primero el OCR.");
+      toast.warn(tr("Ninguna página tiene texto seleccionable. Si es un escaneo, ejecuta primero el OCR."));
     }
   },
 
@@ -84,18 +85,18 @@ export const findService = {
    *  No borra el texto de debajo; el aviso lo deja claro. */
   async replace(all: boolean, replacement: string) {
     const { matches, idx } = st().find;
-    if (!matches.length) { toast.warn("Primero busca un texto para poder reemplazarlo."); return; }
+    if (!matches.length) { toast.warn(tr("Primero busca un texto para poder reemplazarlo.")); return; }
     const list = all ? matches.slice() : [matches[Math.max(0, idx)]];
     if (all && list.length > 60) {
       const ok = await dialog.confirm(
-        "Reemplazar todo",
-        `Se crearán ${list.length * 2} objetos superpuestos (una tapa y un texto por coincidencia). En documentos grandes puede volverse pesado. ¿Continuar?`,
-        "Continuar",
+        tr("Reemplazar todo"),
+        tr("Se crearán {0} objetos superpuestos (una tapa y un texto por coincidencia). En documentos grandes puede volverse pesado. ¿Continuar?", list.length * 2),
+        tr("Continuar"),
       );
       if (!ok) return;
     }
     if (!(await warnCover())) return;
-    setSt({ busy: "Reemplazando…" });
+    setSt({ busy: tr("Reemplazando…") });
     try {
       for (const m of list) {
         const pid = st().pageIds[m.page];
@@ -108,12 +109,12 @@ export const findService = {
           underline: false, align: "left", textColor: "#111111", opacity: 1,
         });
       }
-      history.push(`Reemplazada(s) ${list.length} coincidencia(s)`);
+      history.push(tr("Reemplazada(s) {0} coincidencia(s)", list.length));
       useStore.getState().bump();
-      toast.ok(`${list.length} reemplazo(s) colocados. Ajústalos con la herramienta Seleccionar si hace falta.`);
+      toast.ok(tr("{0} reemplazo(s) colocados. Ajústalos con la herramienta Seleccionar si hace falta.", list.length));
     } catch (e) {
       console.error(e);
-      toast.error("No se pudo reemplazar: " + (e as Error).message);
+      toast.error(tr("No se pudo reemplazar: ") + (e as Error).message);
     } finally { setSt({ busy: null }); }
   },
 };

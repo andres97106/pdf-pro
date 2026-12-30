@@ -1,10 +1,11 @@
+import { tr, type TextKey } from "@/i18n";
 import { StandardFonts } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
 import { mutate } from "./pdfService";
 import { toast } from "@/ui/toast";
 import { sanitize } from "@/utils/pdfUtils";
 
-export const OCR_LANGS: Array<[string, string]> = [
+export const OCR_LANGS: Array<[string, TextKey]> = [
   ["spa", "Español"], ["eng", "Inglés"], ["fra", "Francés"],
   ["por", "Portugués"], ["ita", "Italiano"], ["deu", "Alemán"],
 ];
@@ -15,7 +16,7 @@ interface OcrWord { text: string; x: number; y: number; w: number; h: number }
  *  Tesseract se importa de forma diferida para no cargar ~5 MB en el arranque;
  *  las imágenes se procesan dentro del navegador, no se sube nada. */
 export async function runOcr(pages: number[], langs: string) {
-  setSt({ busy: "Cargando el motor de OCR…" });
+  setSt({ busy: tr("Cargando el motor de OCR…") });
   const results: Array<[number, OcrWord[]]> = [];
   let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | null = null;
   try {
@@ -29,7 +30,7 @@ export async function runOcr(pages: number[], langs: string) {
     });
     for (let k = 0; k < pages.length; k++) {
       const i = pages[k];
-      setSt({ busy: `OCR página ${i + 1} (${k + 1}/${pages.length})…` });
+      setSt({ busy: tr("OCR página {0} ({1}/{2})…", i + 1, k + 1, pages.length) });
       const page = await st().pdf!.getPage(i + 1);
       const viewport = page.getViewport({ scale: 2 });
       const c = document.createElement("canvas");
@@ -61,7 +62,7 @@ export async function runOcr(pages: number[], langs: string) {
     }
   } catch (e) {
     console.error(e);
-    toast.error("El OCR falló: " + ((e as Error).message ?? e));
+    toast.error(tr("El OCR falló: ") + ((e as Error).message ?? e));
     setSt({ busy: null });
     if (worker) { try { await worker.terminate(); } catch { /* noop */ } }
     return;
@@ -70,9 +71,9 @@ export async function runOcr(pages: number[], langs: string) {
   setSt({ busy: null });
 
   const total = results.reduce((a, [, w]) => a + w.length, 0);
-  if (!total) { toast.warn("El OCR no encontró texto legible en esas páginas."); return; }
+  if (!total) { toast.warn(tr("El OCR no encontró texto legible en esas páginas.")); return; }
 
-  await mutate(`Capa de texto OCR en ${results.length} página(s)`, async (doc) => {
+  await mutate(tr("Capa de texto OCR en {0} página(s)", results.length), async (doc) => {
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const dpages = doc.getPages();
     results.forEach(([i, words]) => {
@@ -86,7 +87,7 @@ export async function runOcr(pages: number[], langs: string) {
         page.drawText(sane.text, { x: wd.x, y: wd.y + wd.h * 0.16, size, font, opacity: 0 });
       });
     });
-  }, { busy: "Insertando la capa de texto…", toast: false });
+  }, { busy: tr("Insertando la capa de texto…"), toast: false });
 
-  toast.ok(`OCR terminado: ${total} palabras añadidas como capa de texto invisible.`);
+  toast.ok(tr("OCR terminado: {0} palabras añadidas como capa de texto invisible.", total));
 }

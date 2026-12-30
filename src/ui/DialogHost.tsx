@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { X } from "lucide-react";
 
@@ -67,7 +68,7 @@ export function DialogHost() {
         <header className="flex items-center gap-3 border-b border-[var(--line-soft)] px-4 py-3.5">
           <h2 className="m-0 text-[14px] font-semibold">{spec.title}</h2>
           <button className="ml-auto grid h-7 w-7 place-items-center rounded text-[var(--muted)] hover:bg-[var(--panel-3)] hover:text-white"
-            aria-label="Cerrar" onClick={() => close(null)}>
+            aria-label={tr("Cerrar")} onClick={() => close(null)}>
             <X size={16} />
           </button>
         </header>

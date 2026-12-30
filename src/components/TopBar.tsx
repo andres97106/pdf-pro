@@ -1,3 +1,4 @@
+import { setLang, tr, useLang } from "@/i18n";
 import {
   FolderOpen, Save, Undo2, Redo2, Search, ZoomIn, ZoomOut, Download,
 } from "lucide-react";
@@ -13,15 +14,18 @@ export function TopBar({ actions }: { actions: MenuActions }) {
   const histIdx = useStore((s) => s.histIdx);
   const histLen = useStore((s) => s.history.length);
 
+  const other = useLang() === "es" ? "en" : "es";
+  const otherName = other === "en" ? "Switch to English" : "Cambiar a español";
+
   const quick = [
-    { icon: FolderOpen, title: "Abrir PDF (Ctrl+O)", run: actions.open, on: true },
-    { icon: Save, title: "Guardar (Ctrl+S)", run: () => void saveAs(false), on: hasDoc },
-    { icon: Undo2, title: "Deshacer (Ctrl+Z)", run: () => void history.undo(), on: histIdx > 0 },
-    { icon: Redo2, title: "Rehacer (Ctrl+Y)", run: () => void history.redo(), on: histIdx < histLen - 1 },
-    { icon: Search, title: "Buscar texto (Ctrl+F)", run: () => findService.open(false), on: hasDoc },
-    { icon: ZoomOut, title: "Alejar", run: () => zoomBy(1 / 1.2), on: hasDoc },
-    { icon: ZoomIn, title: "Acercar", run: () => zoomBy(1.2), on: hasDoc },
-    { icon: Download, title: "Descargar PDF editado", run: () => void saveAs(true), on: hasDoc },
+    { icon: FolderOpen, title: tr("Abrir PDF (Ctrl+O)"), run: actions.open, on: true },
+    { icon: Save, title: tr("Guardar (Ctrl+S)"), run: () => void saveAs(false), on: hasDoc },
+    { icon: Undo2, title: tr("Deshacer (Ctrl+Z)"), run: () => void history.undo(), on: histIdx > 0 },
+    { icon: Redo2, title: tr("Rehacer (Ctrl+Y)"), run: () => void history.redo(), on: histIdx < histLen - 1 },
+    { icon: Search, title: tr("Buscar texto (Ctrl+F)"), run: () => findService.open(false), on: hasDoc },
+    { icon: ZoomOut, title: tr("Alejar"), run: () => zoomBy(1 / 1.2), on: hasDoc },
+    { icon: ZoomIn, title: tr("Acercar"), run: () => zoomBy(1.2), on: hasDoc },
+    { icon: Download, title: tr("Descargar PDF editado"), run: () => void saveAs(true), on: hasDoc },
   ];
 
   return (
@@ -46,9 +50,12 @@ export function TopBar({ actions }: { actions: MenuActions }) {
       </div>
 
       <div className="flex-1" />
+      <button className="mbtn flex-none" lang={other} title={otherName} aria-label={otherName} onClick={() => setLang(other)}>
+        {other.toUpperCase()}
+      </button>
       <div className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] whitespace-nowrap text-[var(--muted)]">
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--ok)] shadow-[0_0_0_3px_rgba(94,201,138,.15)]" />
-        Tu documento se procesa localmente en tu navegador
+        {tr("Tu documento se procesa localmente en tu navegador")}
       </div>
     </header>
   );

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PDFDocument, degrees } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
 import { loadLib, mutate } from "./pdfService";
@@ -20,18 +21,18 @@ export const pageService = {
     const idx = [...new Set(indices)].sort((a, b) => a - b);
     if (!idx.length) return;
     if (idx.length >= st().pageIds.length) {
-      toast.warn("No puedes eliminar todas las páginas del documento.");
+      toast.warn(tr("No puedes eliminar todas las páginas del documento."));
       return;
     }
     const ok = await dialog.confirm(
-      "Eliminar páginas",
+      tr("Eliminar páginas"),
       idx.length === 1
-        ? `¿Está seguro de que desea eliminar la página ${idx[0] + 1}? Puede deshacerlo con Ctrl+Z.`
-        : `¿Está seguro de que desea eliminar las ${idx.length} páginas seleccionadas (${idx.map((i) => i + 1).join(", ")})? Puede deshacerlo con Ctrl+Z.`,
-      "Eliminar", "danger",
+        ? tr("¿Está seguro de que desea eliminar la página {0}? Puede deshacerlo con Ctrl+Z.", idx[0] + 1)
+        : tr("¿Está seguro de que desea eliminar las {0} páginas seleccionadas ({1})? Puede deshacerlo con Ctrl+Z.", idx.length, idx.map((i) => i + 1).join(", ")),
+      tr("Eliminar"), "danger",
     );
     if (!ok) return;
-    await mutate(`Eliminada(s) ${idx.length} página(s)`, (doc, ids) => {
+    await mutate(tr("Eliminada(s) {0} página(s)", idx.length), (doc, ids) => {
       [...idx].reverse().forEach((i) => { removePageForGood(doc, i); ids.splice(i, 1); });
       return ids;
     });
@@ -40,7 +41,7 @@ export const pageService = {
 
   async duplicate(indices: number[]) {
     const idx = [...new Set(indices)].sort((a, b) => b - a);
-    await mutate(`Duplicada(s) ${idx.length} página(s)`, async (doc, ids) => {
+    await mutate(tr("Duplicada(s) {0} página(s)", idx.length), async (doc, ids) => {
       const rot = { ...st().rot };
       const objects = { ...st().objects };
       for (const i of idx) {
@@ -63,7 +64,7 @@ export const pageService = {
 
   async rotate(indices: number[], delta: number) {
     const idx = [...new Set(indices)];
-    await mutate(`Rotada(s) ${idx.length} página(s) ${delta}°`, (doc, ids) => {
+    await mutate(tr("Rotada(s) {0} página(s) {1}°", idx.length, delta), (doc, ids) => {
       const pages = doc.getPages();
       const rot = { ...st().rot };
       idx.forEach((i) => {
@@ -78,7 +79,7 @@ export const pageService = {
 
   async move(from: number, to: number) {
     if (from === to || to < 0 || to >= st().pageIds.length) return;
-    await mutate(`Página ${from + 1} movida a la posición ${to + 1}`, async (doc, ids) => {
+    await mutate(tr("Página {0} movida a la posición {1}", from + 1, to + 1), async (doc, ids) => {
       // OJO: removePage + insertPage(objetoPágina) informa el recuento correcto
       // en memoria pero pierde la página al guardar. Copiar al destino y borrar
       // el original produce el mismo resultado sin perder nada.
@@ -95,10 +96,10 @@ export const pageService = {
   async insertFrom(file: File, at: number) {
     let src: PDFDocument;
     try { src = await loadLib(await readBytes(file)); }
-    catch { toast.error("No se pudo leer el PDF a insertar (¿protegido o dañado?)."); return; }
+    catch { toast.error(tr("No se pudo leer el PDF a insertar (¿protegido o dañado?).")); return; }
     const n = src.getPageCount();
     const where = clamp(at, 0, st().pageIds.length);
-    await mutate(`Insertada(s) ${n} página(s) de ${file.name}`, async (doc, ids) => {
+    await mutate(tr("Insertada(s) {0} página(s) de {1}", n, file.name), async (doc, ids) => {
       const copies = await doc.copyPages(src, src.getPageIndices());
       const rot = { ...st().rot };
       copies.forEach((p, k) => {
@@ -109,26 +110,26 @@ export const pageService = {
       });
       setSt({ rot });
       return ids;
-    }, { busy: "Insertando páginas…" });
+    }, { busy: tr("Insertando páginas…") });
     setSt({ cur: where });
   },
 
   async replace(index: number, file: File) {
     let src: PDFDocument;
     try { src = await loadLib(await readBytes(file)); }
-    catch { toast.error("No se pudo leer el PDF de reemplazo."); return; }
+    catch { toast.error(tr("No se pudo leer el PDF de reemplazo.")); return; }
     const total = src.getPageCount();
     let pick = 1;
     if (total > 1) {
       const v = await dialog.number(
-        "Elegir página de reemplazo",
-        `“${file.name}” tiene ${total} páginas. Indica cuál usarás para reemplazar la página ${index + 1}.`,
+        tr("Elegir página de reemplazo"),
+        tr("“{0}” tiene {1} páginas. Indica cuál usarás para reemplazar la página {2}.", file.name, total, index + 1),
         1, 1, total,
       );
       if (v === null) return;
       pick = clamp(v, 1, total);
     }
-    await mutate(`Página ${index + 1} reemplazada`, async (doc, ids) => {
+    await mutate(tr("Página {0} reemplazada", index + 1), async (doc, ids) => {
       const [copy] = await doc.copyPages(src, [pick - 1]);
       removePageForGood(doc, index);
       doc.insertPage(index, copy);
@@ -138,22 +139,22 @@ export const pageService = {
       ids.splice(index, 1, pid);
       setSt({ objects, rot: { ...st().rot, [pid]: copy.getRotation().angle % 360 } });
       return ids;
-    }, { busy: "Reemplazando página…" });
+    }, { busy: tr("Reemplazando página…") });
   },
 
   async extract(indices: number[]) {
     const idx = [...new Set(indices)].sort((a, b) => a - b);
     if (!idx.length) return;
-    setSt({ busy: "Extrayendo páginas…" });
+    setSt({ busy: tr("Extrayendo páginas…") });
     try {
       const src = await loadLib(await bake());
       const out = await PDFDocument.create();
       (await out.copyPages(src, idx)).forEach((p) => out.addPage(p));
-      download(await out.save(), `${baseName(st().name)}_paginas_${idx.map((i) => i + 1).join("-")}.pdf`);
-      toast.ok(`Se extrajeron ${idx.length} página(s) a un archivo nuevo.`);
+      download(await out.save(), tr("{0}_paginas_{1}.pdf", baseName(st().name), idx.map((i) => i + 1).join("-")));
+      toast.ok(tr("Se extrajeron {0} página(s) a un archivo nuevo.", idx.length));
     } catch (e) {
       console.error(e);
-      toast.error("No se pudo extraer: " + (e as Error).message);
+      toast.error(tr("No se pudo extraer: ") + (e as Error).message);
     } finally { setSt({ busy: null }); }
   },
 };

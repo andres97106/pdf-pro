@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Interfaz en inglés en la versión modular, según el idioma del navegador y con botón para cambiarlo.
 - Demo en línea con GitHub Pages.
 - README en inglés; el español pasa a `README.es.md`.
 

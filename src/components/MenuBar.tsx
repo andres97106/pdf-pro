@@ -1,3 +1,4 @@
+import { tr, type TextKey } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { setSt, st, useStore } from "@/store/useStore";
 import { history } from "@/store/history";
@@ -33,90 +34,90 @@ const setTool = (t: ToolId) => setSt({ tool: t, selObj: t === "select" ? st().se
 export function buildMenus(a: MenuActions): Record<string, Item[]> {
   return {
     Archivo: [
-      { label: "Abrir PDF…", shortcut: "Ctrl+O", run: a.open },
-      { label: "Combinar PDFs…", run: a.merge },
-      { label: "Dividir PDF…", run: a.split, needsDoc: true },
+      { label: tr("Abrir PDF…"), shortcut: "Ctrl+O", run: a.open },
+      { label: tr("Combinar PDFs…"), run: a.merge },
+      { label: tr("Dividir PDF…"), run: a.split, needsDoc: true },
       { sep: true },
-      { label: "Guardar", shortcut: "Ctrl+S", run: () => void saveAs(false), needsDoc: true },
-      { label: "Guardar como…", shortcut: "Ctrl+Shift+S", run: () => void saveAs(true), needsDoc: true },
-      { label: "Descargar copia del original", run: saveOriginal, needsDoc: true },
+      { label: tr("Guardar"), shortcut: "Ctrl+S", run: () => void saveAs(false), needsDoc: true },
+      { label: tr("Guardar como…"), shortcut: "Ctrl+Shift+S", run: () => void saveAs(true), needsDoc: true },
+      { label: tr("Descargar copia del original"), run: saveOriginal, needsDoc: true },
       { sep: true },
-      { label: "Cerrar documento", run: () => void closeDoc(), needsDoc: true },
+      { label: tr("Cerrar documento"), run: () => void closeDoc(), needsDoc: true },
     ],
     Editar: [
-      { label: "Deshacer", shortcut: "Ctrl+Z", run: () => void history.undo(), needsDoc: true },
-      { label: "Rehacer", shortcut: "Ctrl+Y", run: () => void history.redo(), needsDoc: true },
+      { label: tr("Deshacer"), shortcut: "Ctrl+Z", run: () => void history.undo(), needsDoc: true },
+      { label: tr("Rehacer"), shortcut: "Ctrl+Y", run: () => void history.redo(), needsDoc: true },
       { sep: true },
-      { label: "Agregar texto", run: () => setTool("text"), needsDoc: true },
-      { label: "Agregar imagen…", run: a.image, needsDoc: true },
-      { label: "Eliminar objeto seleccionado", shortcut: "Supr", run: () => { const id = st().selObj; if (id) objectService.remove(id); }, needsDoc: true },
+      { label: tr("Agregar texto"), run: () => setTool("text"), needsDoc: true },
+      { label: tr("Agregar imagen…"), run: a.image, needsDoc: true },
+      { label: tr("Eliminar objeto seleccionado"), shortcut: tr("Supr"), run: () => { const id = st().selObj; if (id) objectService.remove(id); }, needsDoc: true },
       { sep: true },
-      { label: "Editar texto existente del PDF", run: () => setTool("edittext"), needsDoc: true },
-      { label: "Buscar…", shortcut: "Ctrl+F", run: () => findService.open(false), needsDoc: true },
-      { label: "Buscar y reemplazar…", shortcut: "Ctrl+H", run: () => findService.open(true), needsDoc: true },
+      { label: tr("Editar texto existente del PDF"), run: () => setTool("edittext"), needsDoc: true },
+      { label: tr("Buscar…"), shortcut: "Ctrl+F", run: () => findService.open(false), needsDoc: true },
+      { label: tr("Buscar y reemplazar…"), shortcut: "Ctrl+H", run: () => findService.open(true), needsDoc: true },
     ],
     Ver: [
-      { label: "Acercar", shortcut: "Ctrl++", run: () => zoomBy(1.2), needsDoc: true },
-      { label: "Alejar", shortcut: "Ctrl+-", run: () => zoomBy(1 / 1.2), needsDoc: true },
-      { label: "Tamaño real (100%)", run: () => setSt({ fitMode: "custom", zoom: 1 }), needsDoc: true },
-      { label: "Ajustar al ancho", run: () => setSt({ fitMode: "width" }), needsDoc: true },
-      { label: "Ajustar página completa", run: () => setSt({ fitMode: "page" }), needsDoc: true },
+      { label: tr("Acercar"), shortcut: "Ctrl++", run: () => zoomBy(1.2), needsDoc: true },
+      { label: tr("Alejar"), shortcut: "Ctrl+-", run: () => zoomBy(1 / 1.2), needsDoc: true },
+      { label: tr("Tamaño real (100%)"), run: () => setSt({ fitMode: "custom", zoom: 1 }), needsDoc: true },
+      { label: tr("Ajustar al ancho"), run: () => setSt({ fitMode: "width" }), needsDoc: true },
+      { label: tr("Ajustar página completa"), run: () => setSt({ fitMode: "page" }), needsDoc: true },
       { sep: true },
-      { label: "Página anterior", shortcut: "←", run: () => goPage(st().cur - 1), needsDoc: true },
-      { label: "Página siguiente", shortcut: "→", run: () => goPage(st().cur + 1), needsDoc: true },
+      { label: tr("Página anterior"), shortcut: "←", run: () => goPage(st().cur - 1), needsDoc: true },
+      { label: tr("Página siguiente"), shortcut: "→", run: () => goPage(st().cur + 1), needsDoc: true },
     ],
     Organizar: [
-      { label: "Insertar páginas desde otro PDF…", run: a.insert, needsDoc: true },
-      { label: "Reemplazar página actual…", run: a.replace, needsDoc: true },
+      { label: tr("Insertar páginas desde otro PDF…"), run: a.insert, needsDoc: true },
+      { label: tr("Reemplazar página actual…"), run: a.replace, needsDoc: true },
       { sep: true },
-      { label: "Duplicar selección", run: () => void pageService.duplicate(targets()), needsDoc: true },
-      { label: "Extraer selección a un PDF nuevo", run: () => void pageService.extract(targets()), needsDoc: true },
-      { label: "Eliminar selección", run: () => void pageService.remove(targets()), needsDoc: true },
+      { label: tr("Duplicar selección"), run: () => void pageService.duplicate(targets()), needsDoc: true },
+      { label: tr("Extraer selección a un PDF nuevo"), run: () => void pageService.extract(targets()), needsDoc: true },
+      { label: tr("Eliminar selección"), run: () => void pageService.remove(targets()), needsDoc: true },
       { sep: true },
-      { label: "Rotar 90° a la izquierda", run: () => void pageService.rotate(targets(), -90), needsDoc: true },
-      { label: "Rotar 90° a la derecha", run: () => void pageService.rotate(targets(), 90), needsDoc: true },
-      { label: "Rotar 180°", run: () => void pageService.rotate(targets(), 180), needsDoc: true },
+      { label: tr("Rotar 90° a la izquierda"), run: () => void pageService.rotate(targets(), -90), needsDoc: true },
+      { label: tr("Rotar 90° a la derecha"), run: () => void pageService.rotate(targets(), 90), needsDoc: true },
+      { label: tr("Rotar 180°"), run: () => void pageService.rotate(targets(), 180), needsDoc: true },
       { sep: true },
-      { label: "Seleccionar todas las páginas", shortcut: "Ctrl+A", run: () => setSt({ sel: new Set(st().pageIds.map((_, i) => i)) }), needsDoc: true },
-      { label: "Quitar selección", run: () => setSt({ sel: new Set<number>() }), needsDoc: true },
+      { label: tr("Seleccionar todas las páginas"), shortcut: "Ctrl+A", run: () => setSt({ sel: new Set(st().pageIds.map((_, i) => i)) }), needsDoc: true },
+      { label: tr("Quitar selección"), run: () => setSt({ sel: new Set<number>() }), needsDoc: true },
     ],
     Anotar: [
-      { label: "Seleccionar / mover", run: () => setTool("select"), needsDoc: true },
-      { label: "Resaltador", run: () => setTool("highlight"), needsDoc: true },
-      { label: "Subrayado", run: () => setTool("underline"), needsDoc: true },
-      { label: "Tachado", run: () => setTool("strike"), needsDoc: true },
-      { label: "Comentario", run: () => setTool("note"), needsDoc: true },
-      { label: "Cuadro de texto", run: () => setTool("text"), needsDoc: true },
+      { label: tr("Seleccionar / mover"), run: () => setTool("select"), needsDoc: true },
+      { label: tr("Resaltador"), run: () => setTool("highlight"), needsDoc: true },
+      { label: tr("Subrayado"), run: () => setTool("underline"), needsDoc: true },
+      { label: tr("Tachado"), run: () => setTool("strike"), needsDoc: true },
+      { label: tr("Comentario"), run: () => setTool("note"), needsDoc: true },
+      { label: tr("Cuadro de texto"), run: () => setTool("text"), needsDoc: true },
       { sep: true },
-      { label: "Línea", run: () => setTool("line"), needsDoc: true },
-      { label: "Flecha", run: () => setTool("arrow"), needsDoc: true },
-      { label: "Rectángulo", run: () => setTool("rect"), needsDoc: true },
-      { label: "Círculo", run: () => setTool("ellipse"), needsDoc: true },
-      { label: "Dibujo libre", run: () => setTool("ink"), needsDoc: true },
+      { label: tr("Línea"), run: () => setTool("line"), needsDoc: true },
+      { label: tr("Flecha"), run: () => setTool("arrow"), needsDoc: true },
+      { label: tr("Rectángulo"), run: () => setTool("rect"), needsDoc: true },
+      { label: tr("Círculo"), run: () => setTool("ellipse"), needsDoc: true },
+      { label: tr("Dibujo libre"), run: () => setTool("ink"), needsDoc: true },
     ],
     Herramientas: [
-      { label: "Combinar PDFs…", run: a.merge },
-      { label: "Dividir PDF…", run: a.split, needsDoc: true },
+      { label: tr("Combinar PDFs…"), run: a.merge },
+      { label: tr("Dividir PDF…"), run: a.split, needsDoc: true },
       { sep: true },
-      { label: "Buscar texto…", shortcut: "Ctrl+F", run: () => findService.open(false), needsDoc: true },
-      { label: "OCR (documentos escaneados)…", run: a.ocr, needsDoc: true },
+      { label: tr("Buscar texto…"), shortcut: "Ctrl+F", run: () => findService.open(false), needsDoc: true },
+      { label: tr("OCR (documentos escaneados)…"), run: a.ocr, needsDoc: true },
       { sep: true },
-      { label: "PDF → imágenes (JPG/PNG)…", run: a.toImages, needsDoc: true },
-      { label: "Imágenes → PDF…", run: a.fromImages },
-      { label: "Comprimir PDF…", run: a.compress, needsDoc: true },
+      { label: tr("PDF → imágenes (JPG/PNG)…"), run: a.toImages, needsDoc: true },
+      { label: tr("Imágenes → PDF…"), run: a.fromImages },
+      { label: tr("Comprimir PDF…"), run: a.compress, needsDoc: true },
     ],
     Seguridad: [
-      { label: "Marcar zona para redactar", run: () => setTool("redact"), needsDoc: true },
-      { label: "Aplicar redacción permanente…", run: () => void redactService.apply(), needsDoc: true },
-      { label: "Quitar marcas de esta página", run: () => redactService.clearPage(), needsDoc: true },
+      { label: tr("Marcar zona para redactar"), run: () => setTool("redact"), needsDoc: true },
+      { label: tr("Aplicar redacción permanente…"), run: () => void redactService.apply(), needsDoc: true },
+      { label: tr("Quitar marcas de esta página"), run: () => redactService.clearPage(), needsDoc: true },
       { sep: true },
-      { label: "Firmar PDF…", run: a.sign, needsDoc: true },
+      { label: tr("Firmar PDF…"), run: a.sign, needsDoc: true },
       { sep: true },
-      { label: "Contraseña y permisos…", run: a.security, needsDoc: true },
+      { label: tr("Contraseña y permisos…"), run: a.security, needsDoc: true },
     ],
     Ayuda: [
-      { label: "Qué hace PDF Pro", run: () => void dialog.about() },
-      { label: "Atajos de teclado", run: () => void dialog.shortcuts() },
+      { label: tr("Qué hace PDF Pro"), run: () => void dialog.about() },
+      { label: tr("Atajos de teclado"), run: () => void dialog.shortcuts() },
     ],
   };
 }
@@ -139,7 +140,7 @@ export function MenuBar({ actions }: { actions: MenuActions }) {
 
   return (
     <>
-      <nav ref={barRef} className="hidden gap-px md:flex" aria-label="Menú principal">
+      <nav ref={barRef} className="hidden gap-px md:flex" aria-label={tr("Menú principal")}>
         {Object.keys(menus).map((name) => (
           <button key={name} className={`mbtn ${open === name ? "on" : ""}`}
             onClick={(e) => {
@@ -149,7 +150,7 @@ export function MenuBar({ actions }: { actions: MenuActions }) {
               setPos({ left: Math.min(r.left, window.innerWidth - 266), top: r.bottom + 4 });
               setOpen(name);
             }}>
-            {name}
+            {tr(name as TextKey)}
           </button>
         ))}
       </nav>

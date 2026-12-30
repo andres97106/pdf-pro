@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { pruneOrphans } from "@/utils/pdfCleanup";
 import { PDFFont, StandardFonts, rgb } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
@@ -137,39 +138,39 @@ export async function bake(): Promise<Uint8Array> {
       }
     }
   }
-  if (dropped) toast.warn("Algunos caracteres no existen en las fuentes estándar del PDF y se exportaron como “?”.");
+  if (dropped) toast.warn(tr("Algunos caracteres no existen en las fuentes estándar del PDF y se exportaron como “?”."));
   await pruneOrphans(doc);
   return doc.save();
 }
 
 export async function saveAs(askName: boolean) {
   const s = st();
-  if (!s.bytes) { toast.warn("Abre un PDF antes de guardar."); return; }
-  if (s.busy) { toast.info("Espera a que termine la operación en curso."); return; }
-  let name = baseName(s.name) + "_editado.pdf";
+  if (!s.bytes) { toast.warn(tr("Abre un PDF antes de guardar.")); return; }
+  if (s.busy) { toast.info(tr("Espera a que termine la operación en curso.")); return; }
+  let name = baseName(s.name) + tr("_editado.pdf");
   if (askName) {
     const v = await dialog.text(
-      "Guardar como",
-      "Elige el nombre del archivo que se descargará. El original en tu disco no se modifica.",
+      tr("Guardar como"),
+      tr("Elige el nombre del archivo que se descargará. El original en tu disco no se modifica."),
       name,
     );
     if (!v) return;
     name = /\.pdf$/i.test(v) ? v : v + ".pdf";
   }
-  setSt({ busy: "Generando PDF…" });
+  setSt({ busy: tr("Generando PDF…") });
   try {
     download(await bake(), name);
     setSt({ dirty: false });
-    toast.ok("PDF guardado: " + name);
+    toast.ok(tr("PDF guardado: ") + name);
   } catch (e) {
     console.error(e);
-    toast.error("Error al exportar: " + ((e as Error).message ?? e));
+    toast.error(tr("Error al exportar: ") + ((e as Error).message ?? e));
   } finally { setSt({ busy: null }); }
 }
 
 export function saveOriginal() {
   const s = st();
-  if (!s.origBytes) { toast.warn("No hay documento abierto."); return; }
-  download(s.origBytes, baseName(s.name) + "_original.pdf");
-  toast.ok("Se descargó una copia del archivo original sin cambios.");
+  if (!s.origBytes) { toast.warn(tr("No hay documento abierto.")); return; }
+  download(s.origBytes, baseName(s.name) + tr("_original.pdf"));
+  toast.ok(tr("Se descargó una copia del archivo original sin cambios."));
 }
