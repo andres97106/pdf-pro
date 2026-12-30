@@ -8,7 +8,11 @@ export default defineConfig({
   base: "./",
   plugins: [react(), tailwind()],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // La app usa el código fuente del paquete que se publica en npm.
+      "pdf-lib-scrub": fileURLToPath(new URL("./packages/pdf-lib-scrub/src/index.ts", import.meta.url)),
+    },
   },
   // qpdf-wasm es un módulo Emscripten: se carga bajo demanda desde el servicio
   // de cifrado, así que no debe entrar en el pre-bundle de dependencias.

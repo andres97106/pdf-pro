@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:pdf && npm run test:app
+      - run: npm run test:paquete && npm run test:pdf && npm run test:app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
