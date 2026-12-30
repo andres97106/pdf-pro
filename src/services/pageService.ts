@@ -7,7 +7,7 @@ import { dialog } from "@/ui/dialogs";
 import { toast } from "@/ui/toast";
 import { newPid, baseName, uid, clamp } from "@/utils/pdfUtils";
 import { download, readBytes } from "@/utils/fileUtils";
-import { removePageForGood } from "@/utils/pdfCleanup";
+import { removePageForGood } from "pdf-lib-scrub";
 import type { PdfObject } from "@/types";
 
 /** Páginas sobre las que actúan las operaciones: la selección, o la actual. */

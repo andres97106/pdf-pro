@@ -10,7 +10,7 @@ import { clamp, newPid, bytesToSize } from "@/utils/pdfUtils";
 import { readBytes } from "@/utils/fileUtils";
 import { textCache } from "./textService";
 import { sampler } from "@/utils/sampler";
-import { pruneOrphans } from "@/utils/pdfCleanup";
+import { pruneOrphans } from "pdf-lib-scrub";
 import { findService } from "./findService";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;

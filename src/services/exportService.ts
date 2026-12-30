@@ -1,5 +1,5 @@
 import { tr } from "@/i18n";
-import { pruneOrphans } from "@/utils/pdfCleanup";
+import { pruneOrphans } from "pdf-lib-scrub";
 import { PDFFont, StandardFonts, rgb } from "@cantoo/pdf-lib";
 import { setSt, st } from "@/store/useStore";
 import { loadLib } from "./pdfService";

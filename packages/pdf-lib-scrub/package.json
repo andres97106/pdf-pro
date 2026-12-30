@@ -1,0 +1,33 @@
+{
+  "name": "pdf-lib-scrub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Really delete removed pages and unused objects from PDFs made with pdf-lib",
+  "keywords": ["pdf", "pdf-lib", "redact", "redaction", "privacy", "remove-page", "orphan-objects"],
+  "license": "MIT",
+  "author": "Andrés Montoya Londoño (https://github.com/andres97106)",
+  "homepage": "https://github.com/andres97106/pdf-pro/tree/main/packages/pdf-lib-scrub#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andres97106/pdf-pro.git",
+    "directory": "packages/pdf-lib-scrub"
+  },
+  "bugs": "https://github.com/andres97106/pdf-pro/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p .",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

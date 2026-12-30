@@ -13,6 +13,8 @@
 | tesseract.js | 7.0.0 | Apache-2.0 |
 | zustand | 5.0.15 | MIT |
 
+Solo para pruebas: `pdf-lib` 1.17.1 (MIT) y `playwright` (Apache-2.0).
+
 ## Archivo único (se descargan al usarlo)
 
 | Paquete | Versión | Licencia |

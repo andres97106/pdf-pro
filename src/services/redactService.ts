@@ -10,7 +10,7 @@ import { newPid } from "@/utils/pdfUtils";
 import { fromBase64 } from "@/utils/fileUtils";
 import { textCache } from "./textService";
 import { sampler } from "@/utils/sampler";
-import { dropTextCopies, pruneOrphans, removePageForGood } from "@/utils/pdfCleanup";
+import { dropTextCopies, pruneOrphans, removePageForGood } from "pdf-lib-scrub";
 import { findService } from "./findService";
 
 /** Redacción REAL.

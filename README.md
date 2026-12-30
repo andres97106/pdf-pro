@@ -22,7 +22,7 @@ Now it:
 3. deletes every object that can no longer be reached from the document root
 4. removes form fields, accessibility structure and XMP metadata from the whole document, because they can repeat the text
 
-An [automated test](tests/app.mjs) redacts a file in a real browser, then searches the objects inside the saved PDF for the removed text. The cleanup code is in [`pdfCleanup.ts`](src/utils/pdfCleanup.ts).
+An [automated test](tests/app.mjs) redacts a file in a real browser, then searches the objects inside the saved PDF for the removed text. The cleanup code is a small package you can use in your own project: [`pdf-lib-scrub`](packages/pdf-lib-scrub).
 
 Check the title, bookmarks and attachments yourself: redaction does not touch them.
 
