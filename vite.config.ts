@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 
 export default defineConfig({
+  // Rutas relativas: la misma compilación sirve en la raíz o en una subcarpeta.
+  base: "./",
   plugins: [react(), tailwind()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
