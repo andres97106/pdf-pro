@@ -30,7 +30,7 @@ export function TopBar({ actions }: { actions: MenuActions }) {
 
   return (
     <header className="relative z-[60] flex h-11 items-center gap-1 border-b border-[var(--line)] bg-[var(--panel)] px-2.5">
-      <div className="mr-1 flex h-6 items-center gap-2 border-r border-[var(--line)] pr-3">
+      <div className="mr-1 flex h-6 flex-none whitespace-nowrap items-center gap-2 border-r border-[var(--line)] pr-3">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M5 2.5h8.5L19 8v13.5H5z" stroke="#2ac0d4" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M13.5 2.5V8H19" stroke="#2ac0d4" strokeWidth="1.5" strokeLinejoin="round" />
@@ -53,7 +53,7 @@ export function TopBar({ actions }: { actions: MenuActions }) {
       <button className="mbtn flex-none" lang={other} title={otherName} aria-label={otherName} onClick={() => setLang(other)}>
         {other.toUpperCase()}
       </button>
-      <div className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] whitespace-nowrap text-[var(--muted)]">
+      <div className="hidden items-center gap-1.5 rounded-full xl:flex border border-[var(--line)] px-2.5 py-1 text-[11px] whitespace-nowrap text-[var(--muted)]">
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--ok)] shadow-[0_0_0_3px_rgba(94,201,138,.15)]" />
         {tr("Tu documento se procesa localmente en tu navegador")}
       </div>
