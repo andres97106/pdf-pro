@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Sin publicar
+
+- Demo en línea con GitHub Pages.
+- README en inglés; el español pasa a `README.es.md`.
+
 ## 2.0.1 — 2026-12-29
 
 ### Seguridad
